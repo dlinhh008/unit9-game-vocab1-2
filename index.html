@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Unit 9: Pick a Number!</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  body{font-family:'Fredoka',sans-serif;background:radial-gradient(circle at top,#231f54,#110f29);color:#f8fafc;min-height:100vh;user-select:none}
+  .num{aspect-ratio:1/1;font-size:clamp(1.6rem,6vw,3rem);font-weight:700;border-radius:1.2rem;background:linear-gradient(135deg,#fbbf24,#f97316);color:#1e1b4b;box-shadow:0 6px 0 #b45309;transition:transform .12s}
+  .num:hover:not(:disabled){transform:translateY(-4px) scale(1.04)}
+  .num:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #b45309}
+  .num:disabled{background:#334155;color:#94a3b8;box-shadow:none;cursor:default;font-size:clamp(1.2rem,4vw,2rem)}
+  .backdrop{background:rgba(10,9,28,.85);backdrop-filter:blur(6px)}
+  .opt:hover:not(:disabled){transform:translateY(-2px)}
+</style>
+</head>
+<body class="p-3 sm:p-6 flex flex-col items-center">
+
+<header class="w-full max-w-3xl text-center mb-4">
+  <div class="text-xs font-bold uppercase tracking-widest text-amber-400">Grade 5 • Unit 9 • My Weekend</div>
+  <h1 class="text-3xl sm:text-4xl font-bold">🎯 Pick a Number!</h1>
+</header>
+
+<section class="w-full max-w-3xl grid grid-cols-2 gap-3 mb-4">
+  <div id="card0" class="rounded-2xl p-3 bg-[#1d1a42] border-2 text-center transition">
+    <div id="name0" class="font-bold text-sky-300 truncate">Player 1</div>
+    <div id="score0" class="text-4xl font-bold text-sky-400">0</div>
+    <div id="pen0" class="text-xs text-rose-300 min-h-[1rem]"></div>
+  </div>
+  <div id="card1" class="rounded-2xl p-3 bg-[#1d1a42] border-2 text-center transition">
+    <div id="name1" class="font-bold text-rose-300 truncate">Player 2</div>
+    <div id="score1" class="text-4xl font-bold text-rose-400">0</div>
+    <div id="pen1" class="text-xs text-rose-300 min-h-[1rem]"></div>
+  </div>
+</section>
+
+<div id="turnText" class="mb-3 text-xl font-bold text-amber-300"></div>
+<main class="w-full max-w-3xl"><div id="grid" class="grid grid-cols-5 sm:grid-cols-6 gap-2 sm:gap-3"></div></main>
+
+<div class="mt-5 flex gap-2">
+  <button id="wordsBtn" class="px-4 py-2 rounded-xl bg-indigo-600/60 hover:bg-indigo-600 text-sm font-semibold">📖 Word Bank</button>
+  <button id="resetBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-sm font-semibold">🔄 New Game</button>
+</div>
+
+<div id="setup" class="fixed inset-0 z-50 backdrop flex items-center justify-center p-4">
+  <div class="bg-[#1e1b4b] border-2 border-amber-400/50 rounded-3xl max-w-sm w-full p-6 text-center">
+    <div class="text-5xl mb-2">🎉</div>
+    <h2 class="text-3xl font-bold mb-4">Unit 9 Game</h2>
+    <div class="grid grid-cols-2 gap-2 mb-4">
+      <button id="mode1" type="button">👤 1 Player</button>
+      <button id="mode2" type="button">👥 2 Players</button>
+    </div>
+    <input id="in0" value="Player 1" maxlength="14" class="w-full mb-3 px-4 py-2.5 rounded-xl bg-slate-900 border border-sky-400/50 font-semibold focus:outline-none">
+    <input id="in1" value="Player 2" maxlength="14" class="w-full mb-3 px-4 py-2.5 rounded-xl bg-slate-900 border border-rose-400/50 font-semibold focus:outline-none">
+    <label class="block text-left text-xs font-bold uppercase text-amber-300 mb-1">⏱️ Time per question</label>
+    <select id="timeSel" class="w-full mb-5 px-4 py-2.5 rounded-xl bg-slate-900 border border-amber-400/40 font-semibold focus:outline-none">
+      <option value="0">No time limit</option><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="20">20 seconds</option>
+    </select>
+    <button id="startBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xl font-bold">Start! 🚀</button>
+  </div>
+</div>
+
+<div id="modal" class="fixed inset-0 z-40 backdrop hidden items-center justify-center p-4">
+  <div class="bg-[#1e1b4b] border-2 border-indigo-400/40 rounded-3xl max-w-lg w-full p-6">
+    <div class="flex justify-between items-center mb-3">
+      <span id="mNum" class="px-3 py-1 rounded-full bg-amber-400 text-slate-900 font-bold"></span>
+      <span id="mTeam" class="text-sm font-bold"></span><span id="timerBox" class="hidden px-3 py-1 rounded-full bg-slate-900 border border-amber-400/40 text-amber-300 font-bold text-sm">⏱️ <span id="timerText"></span></span>
+    </div>
+    <div id="mBody"></div>
+  </div>
+</div>
+
+<div id="wordModal" class="fixed inset-0 z-50 backdrop hidden items-center justify-center p-4">
+  <div class="bg-[#1e1b4b] border-2 border-indigo-400/40 rounded-3xl max-w-lg w-full p-6 max-h-[85vh] overflow-y-auto">
+    <div class="flex justify-between mb-3"><h3 class="text-2xl font-bold text-amber-400">Unit 9 Word Bank</h3><button id="closeWords" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-600">✕</button></div>
+    <div id="wordList" class="text-sm font-semibold"></div>
+  </div>
+</div>
+
+<div id="endModal" class="fixed inset-0 z-50 backdrop hidden items-center justify-center p-4">
+  <div class="bg-[#1e1b4b] border-2 border-amber-400 rounded-3xl max-w-sm w-full p-7 text-center">
+    <div class="text-6xl mb-2">🏆</div>
+    <h2 id="endTitle" class="text-3xl font-bold mb-1"></h2>
+    <p id="endSub" class="text-indigo-200 mb-5"></p>
+    <button id="againBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-lg font-bold">Play Again 🔄</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---- DATA: [answer, sentence] ---- */
+  const VOCAB1 = [
+    ["interesting", "I learned lots of new facts from this ___ documentary."],
+    ["go to the movies", "On Saturday, we like to ___ and eat popcorn."],
+    ["visit a museum", "We ___ to see old things and learn about history."],
+    ["go on a picnic", "Let's ___ in the park and eat sandwiches on the grass."],
+    ["stay home", "It's raining hard, so we'll ___ and watch TV."],
+    ["text my friends", "I use my phone to ___ after school."],
+    ["go to the beach", "In summer, we ___ to build sandcastles by the sea."],
+    ["lose", "Oh no! I don't want to ___ my keys."],
+    ["win", "The team with the most points will ___ the prize."],
+    ["exciting", "The roller coaster was so ___! I screamed with joy."],
+    ["eat out", "We don't want to cook tonight. Let's ___ at a restaurant."],
+    ["busy", "My mom is very ___ at work. She has lots of things to do."]
+  ];
+  const VOCAB2 = [
+    ["go horseback riding", "At the farm, we ___ on a brown horse."],
+    ["go fishing", "On Sunday, we ___ at the river and catch fish."],
+    ["go hiking", "We ___ in the mountains and walk on a long trail."],
+    ["go swimming", "It is hot today. Let's ___ in the pool!"],
+    ["go ice skating", "In winter, we ___ on the frozen lake."]
+  ];
+  // Grammar 2: "go" + verb + -ing  ->  [sentence, correct, wrong1, wrong2, wrong3]
+  const PAST = [
+    ["I like to go ___ (swim) in the pool.", "swimming", "swim", "swims", "swam"],
+    ["My dad goes ___ (fish) at the lake on Sundays.", "fishing", "fish", "fished", "fishes"],
+    ["We go ___ (hike) in the mountains.", "hiking", "hike", "hikeing", "hiked"],
+    ["She goes ice ___ (skate) every winter.", "skating", "skate", "skateing", "skated"],
+    ["They go horseback ___ (ride) on the farm.", "riding", "ride", "rideing", "rode"],
+    ["Let's go ___ (shop) at the mall.", "shopping", "shop", "shoped", "shops"],
+    ["I go ___ (run) in the park every morning.", "running", "run", "runing", "runs"],
+    ["We go ___ (camp) in the forest.", "camping", "camp", "campping", "camped"]
+  ];
+  const ALLW = [...VOCAB1, ...VOCAB2].map(v => v[0]);
+  const PAIRS = [["interesting","exciting"],["win","lose"],["go swimming","go to the beach"],["go hiking","go on a picnic"],["go fishing","go swimming"]];
+  const CONFLICT = {}; PAIRS.forEach(([a, b]) => { (CONFLICT[a] = CONFLICT[a] || []).push(b); (CONFLICT[b] = CONFLICT[b] || []).push(a); });
+  const ACTIONS = {
+    plus:  { kind: "plus",  icon: "🎁", title: "BONUS!", text: "+5 points!" },
+    minus: { kind: "minus", icon: "💣", title: "OUCH!",  text: "-5 points!" },
+    lose:  { kind: "lose",  icon: "🥀", title: "UH-OH!", text: "NO POINTS for your next question! If you answer it wrong, you lose 5 points!" }
+  };
+
+  const $ = id => document.getElementById(id);
+  const show = e => { e.classList.remove("hidden"); e.classList.add("flex"); };
+  const hide = e => { e.classList.add("hidden"); e.classList.remove("flex"); };
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const COLORS = ["text-sky-300", "text-rose-300"];
+
+  let names = ["Player 1", "Player 2"], scores = [0, 0], penalty = [false, false];
+  let turn = 0, slots = [], used = 0, busy = false, players = 2, timeLimit = 15, timerId = null;
+
+  function newGame() {
+    scores = [0, 0]; penalty = [false, false]; turn = 0; used = 0; busy = false;
+    // 16 vocab + 8 grammar questions, 6 actions (at least one of each kind)
+    const vq = shuffle([...VOCAB1, ...VOCAB2]).slice(0, 16).map(v => ({ kind: "v", ans: v[0], text: v[1] }));
+    const pq = shuffle(PAST).slice(0, 8).map(p => ({ kind: "p", ans: p[1], text: p[0], opts: p.slice(1) }));
+    const kinds = ["plus", "minus", "lose"], extra = [0, 1, 2].map(() => kinds[Math.floor(Math.random() * 3)]);
+    const acts = [...kinds, ...extra].map(k => ACTIONS[k]);
+    slots = shuffle([...vq.map(q => ({ t: "q", q })), ...pq.map(q => ({ t: "q", q })), ...acts.map(a => ({ t: "a", a }))]);
+    const g = $("grid"); g.innerHTML = "";
+    for (let i = 0; i < 30; i++) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "num"; b.textContent = i + 1; b.id = "n" + i;
+      b.addEventListener("click", () => pick(i));
+      g.appendChild(b);
+    }
+    render();
+  }
+
+  function render() {
+    for (let t = 0; t < 2; t++) {
+      $("name" + t).textContent = names[t];
+      $("score" + t).textContent = scores[t];
+      $("pen" + t).textContent = penalty[t] ? "⚠️ Next question: no points! Wrong = -5" : "";
+      $("card" + t).style.borderColor = t === turn ? (t ? "#fb7185" : "#38bdf8") : "transparent";
+      $("card" + t).style.opacity = t === turn ? 1 : 0.65;
+    }
+    $("card1").classList.toggle("hidden", players === 1);
+    $("card0").classList.toggle("col-span-2", players === 1);
+    $("turnText").textContent = players === 1 ? "👉 Pick a number! (" + (30 - used) + " left)" : "👉 " + names[turn] + ", pick a number!";
+  }
+
+  function mark(i, icon) { const b = $("n" + i); b.disabled = true; b.textContent = icon; }
+
+  function openModal(i, html) {
+    $("mNum").textContent = "Number " + (i + 1);
+    $("mTeam").textContent = names[turn];
+    $("mTeam").className = "text-sm font-bold " + COLORS[turn];
+    $("mBody").innerHTML = html;
+    show($("modal"));
+  }
+
+  function pick(i) {
+    if (busy || $("n" + i).disabled) return;
+    busy = true;
+    const s = slots[i];
+    if (s.t === "q") askQuestion(i, s.q); else doAction(i, s.a);
+  }
+
+  function stopTimer() { clearInterval(timerId); $("timerBox").classList.add("hidden"); }
+
+  function askQuestion(i, q) {
+    let opts;
+    if (q.kind === "p") opts = shuffle(q.opts);
+    else {
+      const bad = shuffle(ALLW.filter(w => w !== q.ans && !(CONFLICT[q.ans] || []).includes(w))).slice(0, 3);
+      opts = shuffle([q.ans, ...bad]);
+    }
+    const label = q.kind === "p" ? 'Grammar: "go" + verb + -ing' : "Fill in the blank";
+    openModal(i, '<div class="text-xs font-bold uppercase tracking-widest text-amber-400 mb-2">' + label + '</div>' +
+      '<div class="text-xl font-bold bg-slate-900/60 p-4 rounded-2xl mb-4 border border-white/10">' + q.text.replace("___", "_______") +
+      '</div><div id="opts" class="grid sm:grid-cols-2 gap-3 mb-3"></div><div id="fb" class="hidden"></div>');
+    const box = $("opts");
+    let done = false;
+    const answer = (o, b) => {
+      if (done) return; done = true; stopTimer();
+      [...box.children].forEach(x => { x.disabled = true; if (x.textContent === q.ans) x.className = "py-3 px-3 rounded-xl bg-emerald-600 font-bold"; });
+      const ok = o === q.ans, t = turn, timeout = o === null;
+      let msg, good = ok;
+      if (ok) {
+        if (penalty[t]) { penalty[t] = false; msg = "✅ Correct! But NO points (card effect) 🥀"; good = false; }
+        else { const pts = 1 + Math.floor(Math.random() * 10); scores[t] += pts; msg = "✅ Correct! +" + pts + " points! 🎉"; }
+      } else {
+        if (b) b.className = "py-3 px-3 rounded-xl bg-rose-700 font-bold";
+        const head = timeout ? "⏰ Time's up! The answer is: " + q.ans + ". " : "❌ Wrong! ";
+        if (penalty[t]) { penalty[t] = false; scores[t] = Math.max(0, scores[t] - 5); msg = head + "And you lose 5 points! 💥"; }
+        else msg = head + "No points.";
+      }
+      mark(i, ok ? "✅" : "❌"); render();
+      const fb = $("fb");
+      fb.className = "rounded-2xl p-3 text-center font-bold " + (good ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300");
+      fb.innerHTML = msg + '<br><button id="nextBtn" type="button" class="mt-3 px-6 py-2 rounded-xl bg-amber-400 text-slate-900 font-bold">Next ➜</button>';
+      $("nextBtn").addEventListener("click", finishTurn);
+    };
+    opts.forEach(o => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = o;
+      b.className = "opt py-3 px-3 rounded-xl bg-slate-800 hover:bg-indigo-600 border border-indigo-400/30 font-bold transition";
+      b.addEventListener("click", () => answer(o, b));
+      box.appendChild(b);
+    });
+    if (timeLimit > 0) {
+      let left = timeLimit;
+      const tb = $("timerBox"); tb.classList.remove("hidden"); tb.style.color = "";
+      $("timerText").textContent = left + "s";
+      timerId = setInterval(() => {
+        left--; $("timerText").textContent = left + "s";
+        if (left <= 5) tb.style.color = "#f87171";
+        if (left <= 0) answer(null, null);
+      }, 1000);
+    }
+  }
+
+  function doAction(i, a) {
+    if (a.kind === "plus") scores[turn] += 5;
+    else if (a.kind === "minus") scores[turn] = Math.max(0, scores[turn] - 5);
+    else penalty[turn] = true;
+    mark(i, a.icon); render();
+    openModal(i, '<div class="text-center"><div class="text-7xl mb-2">' + a.icon + '</div><div class="text-3xl font-bold text-amber-300 mb-1">' + a.title +
+      '</div><div class="text-xl mb-4">' + a.text + '</div><button id="nextBtn" type="button" class="px-6 py-2 rounded-xl bg-amber-400 text-slate-900 font-bold">Next ➜</button></div>');
+    $("nextBtn").addEventListener("click", finishTurn);
+  }
+
+  function finishTurn() {
+    hide($("modal")); used++; busy = false;
+    if (used >= 30) return endGame();
+    turn = players === 2 ? 1 - turn : 0; render();
+  }
+
+  function endGame() {
+    if (players === 1) {
+      $("endTitle").textContent = "Well done, " + names[0] + "!";
+      $("endSub").textContent = "Final score: " + scores[0] + " points";
+    } else {
+      const [a, b] = scores;
+      $("endTitle").textContent = a === b ? "It's a Tie!" : names[a > b ? 0 : 1] + " Wins!";
+      $("endSub").textContent = names[0] + ": " + a + " pts  •  " + names[1] + ": " + b + " pts";
+    }
+    show($("endModal"));
+  }
+
+  function setMode(n) {
+    players = n;
+    const on = "py-2 rounded-xl font-bold border-2 bg-amber-400 text-slate-900 border-amber-400";
+    const off = "py-2 rounded-xl font-bold border-2 bg-slate-800 text-white border-slate-600";
+    $("mode1").className = n === 1 ? on : off;
+    $("mode2").className = n === 2 ? on : off;
+    $("in1").classList.toggle("hidden", n === 1);
+    const v = $("in0").value.trim();
+    if (["", "Player", "Player 1"].includes(v)) $("in0").value = n === 1 ? "Player" : "Player 1";
+  }
+  $("mode1").addEventListener("click", () => setMode(1));
+  $("mode2").addEventListener("click", () => setMode(2));
+  setMode(2);
+
+  $("startBtn").addEventListener("click", () => {
+    names = [$("in0").value.trim() || (players === 1 ? "Player" : "Player 1"), $("in1").value.trim() || "Player 2"];
+    timeLimit = parseInt($("timeSel").value, 10) || 0;
+    hide($("setup")); newGame();
+  });
+  $("resetBtn").addEventListener("click", () => { stopTimer(); hide($("modal")); hide($("endModal")); show($("setup")); });
+  $("againBtn").addEventListener("click", () => { hide($("endModal")); newGame(); });
+  $("wordsBtn").addEventListener("click", () => show($("wordModal")));
+  $("closeWords").addEventListener("click", () => hide($("wordModal")));
+
+  const chips = arr => arr.map(w => '<span class="inline-block rounded-xl bg-slate-900/70 border border-white/10 px-3 py-1.5 m-1">' + w + "</span>").join("");
+  $("wordList").innerHTML =
+    '<div class="text-amber-300 mb-1">Vocabulary 1</div>' + chips(VOCAB1.map(v => v[0])) +
+    '<div class="text-amber-300 mt-3 mb-1">Vocabulary 2</div>' + chips(VOCAB2.map(v => v[0])) +
+    '<div class="text-amber-300 mt-3 mb-1">Grammar: "go" + verb + -ing</div>' + chips(PAST.map(p => p[0].match(/\((\w+)\)/)[1] + " → " + p[1]));
+
+  newGame();
+})();
+</script>
+</body>
+</html>
